@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Rust build
+src-tauri/target/
+
+# Generated
+src-tauri/gen/
+
+# IDE
+.vscode/
+.idea/
+
+# macOS
+.DS_Store
+
+# Tauri
+src-tauri/icons/icon.iconset/
+
+# Temp
+*.log
+app-icon.svg
