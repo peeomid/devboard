@@ -6,9 +6,13 @@ import AppShell from "./components/layout/AppShell";
 import Titlebar from "./components/layout/Titlebar";
 import DashboardPage from "./components/dashboard/DashboardPage";
 import DetailPage from "./components/detail/DetailPage";
+import SettingsPage from "./components/settings/SettingsPage";
 import Toast from "./components/shared/Toast";
 
-type View = { page: "dashboard" } | { page: "detail"; project: Project };
+type View =
+  | { page: "dashboard" }
+  | { page: "detail"; project: Project }
+  | { page: "settings" };
 
 export default function App() {
   const { projects, loading, error, refresh } = useProjects();
@@ -44,13 +48,18 @@ export default function App() {
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       // Esc → go back to dashboard
-      if (e.key === "Escape" && view.page === "detail") {
+      if (e.key === "Escape" && view.page !== "dashboard") {
         setView({ page: "dashboard" });
       }
-      // Cmd+F → focus search (handled by browser default, but prevent if on detail)
-      if (e.key === "f" && e.metaKey && view.page === "detail") {
+      // Cmd+F → focus search (handled by browser default, but prevent if not on dashboard)
+      if (e.key === "f" && e.metaKey && view.page !== "dashboard") {
         e.preventDefault();
         setView({ page: "dashboard" });
+      }
+      // Cmd+, → open settings
+      if (e.key === "," && e.metaKey) {
+        e.preventDefault();
+        setView({ page: "settings" });
       }
     };
     window.addEventListener("keydown", handler);
@@ -59,8 +68,20 @@ export default function App() {
 
   return (
     <AppShell>
-      <Titlebar onScan={handleScan} scanning={scanning} />
-      {loading ? (
+      <Titlebar
+        onScan={handleScan}
+        scanning={scanning}
+        onSettings={() => setView({ page: "settings" })}
+      />
+      {view.page === "settings" ? (
+        <SettingsPage
+          onBack={() => setView({ page: "dashboard" })}
+          onToast={showToast}
+          onScanAfterChange={async () => {
+            await handleScan();
+          }}
+        />
+      ) : loading ? (
         <div className="flex flex-1 items-center justify-center">
           <div className="text-sm text-gray-500 dark:text-gray-400">Loading projects...</div>
         </div>

@@ -1,20 +1,23 @@
+use crate::models::settings::load_app_settings;
 use tauri_plugin_opener::OpenerExt;
 
 #[tauri::command]
 pub fn open_in_editor(path: String) -> Result<(), String> {
-    std::process::Command::new("zed")
+    let settings = load_app_settings();
+    std::process::Command::new(&settings.editor)
         .arg(&path)
         .spawn()
-        .map_err(|e| format!("Failed to open Zed: {}", e))?;
+        .map_err(|e| format!("Failed to open {}: {}", settings.editor, e))?;
     Ok(())
 }
 
 #[tauri::command]
 pub fn open_in_terminal(path: String) -> Result<(), String> {
+    let settings = load_app_settings();
     std::process::Command::new("open")
-        .args(["-a", "Warp", &path])
+        .args(["-a", &settings.terminal, &path])
         .spawn()
-        .map_err(|e| format!("Failed to open Warp: {}", e))?;
+        .map_err(|e| format!("Failed to open {}: {}", settings.terminal, e))?;
     Ok(())
 }
 
